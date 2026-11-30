@@ -85,6 +85,11 @@ export function MonumentExperience({
         entry.exteriorModelUrl!
       : entry.exteriorModelUrl!;
 
+  const triggerCameraPreset = (preset: "front" | "top" | "fountain") => {
+    setCameraPreset(preset);
+    setTimeout(() => setCameraPreset(null), 100);
+  };
+
   return (
     <div
       ref={containerRef}
@@ -106,14 +111,11 @@ export function MonumentExperience({
         onToggleWireframe={() => setIsWireframe(!isWireframe)}
         showHotspots={showHotspots}
         onToggleHotspots={() => setShowHotspots(!showHotspots)}
-        onResetView={() => setCameraPreset("front")}
+        onResetView={() => triggerCameraPreset("front")}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
         onOpenAttribution={() => setShowAttributionModal(true)}
-        onCameraPreset={(preset) => {
-          setCameraPreset(preset);
-          setTimeout(() => setCameraPreset(null), 100);
-        }}
+        onCameraPreset={triggerCameraPreset}
         monumentSlug={monumentSlug}
       />
 

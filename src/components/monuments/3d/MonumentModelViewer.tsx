@@ -116,6 +116,22 @@ export function MonumentModelViewer({
             camera.position.y = initialTarget.y + initialRadius * Math.sin(0.14);
             camera.position.z = initialTarget.z + initialRadius * Math.cos(0) * Math.cos(0.14);
             camera.lookAt(initialTarget);
+          } else if (entry.monumentSlug === "konark-sun-temple") {
+            // Frame on the Jagamohana, South Chariot Wheels & Eastern Stairway inside the 520m coastal terrain
+            const initialTarget = new THREE.Vector3(8, 12, 0);
+            const initialRadius = 115;
+            const initialTheta = 0.68;
+            const initialPhi = 0.24;
+            threeRef.current.target.copy(initialTarget);
+            threeRef.current.radius = initialRadius;
+            threeRef.current.theta = initialTheta;
+            threeRef.current.phi = initialPhi;
+
+            const { camera } = threeRef.current;
+            camera.position.x = initialTarget.x + initialRadius * Math.sin(initialTheta) * Math.cos(initialPhi);
+            camera.position.y = initialTarget.y + initialRadius * Math.sin(initialPhi);
+            camera.position.z = initialTarget.z + initialRadius * Math.cos(initialTheta) * Math.cos(initialPhi);
+            camera.lookAt(initialTarget);
           } else {
             const maxDim = Math.max(size.x, size.y, size.z);
             const initialRadius = Math.max(30, maxDim * 1.15);
@@ -143,7 +159,7 @@ export function MonumentModelViewer({
         setIsLoading(false);
       }
     },
-    [isWireframe]
+    [isWireframe, entry.monumentSlug]
   );
 
   // Initialize Three.js Scene once WebGL Canvas is ready
@@ -196,9 +212,18 @@ export function MonumentModelViewer({
       e.preventDefault();
       if (!threeRef.current) return;
       const zoomSpeed = 0.035;
-      const maxZoom = entry.monumentSlug === "taj-mahal" ? 480 : 180;
+      const maxZoom =
+        entry.monumentSlug === "taj-mahal"
+          ? 480
+          : entry.monumentSlug === "konark-sun-temple"
+          ? 360
+          : 180;
+      const minZoom =
+        entry.monumentSlug === "qutub-minar" || entry.monumentSlug === "konark-sun-temple"
+          ? 6
+          : 12;
       threeRef.current.radius = Math.max(
-        entry.monumentSlug === "qutub-minar" ? 8 : 12,
+        minZoom,
         Math.min(maxZoom, threeRef.current.radius + e.deltaY * zoomSpeed)
       );
 
@@ -213,58 +238,77 @@ export function MonumentModelViewer({
     return () => el.removeEventListener("wheel", onWheelNative);
   }, [entry.monumentSlug]);
 
+  // Fly smoothly to a camera pose while keeping orbit spherical coordinates in sync
+  const flyToPose = useCallback(
+    (camPos: [number, number, number], lookAt: [number, number, number]) => {
+      if (!threeRef.current) return;
+      const dx = camPos[0] - lookAt[0];
+      const dy = camPos[1] - lookAt[1];
+      const dz = camPos[2] - lookAt[2];
+      const r = Math.max(1, Math.hypot(dx, dy, dz));
+      threeRef.current.target.set(lookAt[0], lookAt[1], lookAt[2]);
+      threeRef.current.radius = r;
+      threeRef.current.theta = Math.atan2(dx, dz);
+      threeRef.current.phi = Math.max(0.05, Math.min(Math.PI / 2 - 0.05, Math.asin(Math.max(-1, Math.min(1, dy / r)))));
+      threeRef.current.cameraController.flyTo(camPos, lookAt, 0.08);
+    },
+    []
+  );
+
   // Camera Presets
   useEffect(() => {
     if (!threeRef.current || !cameraPresetTarget) return;
-    const { cameraController } = threeRef.current;
 
     if (entry.monumentSlug === "qutub-minar") {
       switch (cameraPresetTarget) {
         case "front":
-          threeRef.current.target.set(0, 6.0, 4);
-          cameraController.flyTo([0, 10, 32], [0, 6.0, 4], 0.08);
+          flyToPose([0, 10, 32], [0, 6.0, 4]);
           break;
         case "top":
-          threeRef.current.target.set(0, 36, 0);
-          cameraController.flyTo([25, 42, 45], [0, 36, 0], 0.08);
+          flyToPose([25, 42, 45], [0, 36, 0]);
           break;
         case "fountain":
-          threeRef.current.target.set(0, 62, 0);
-          cameraController.flyTo([0, 66, 26], [0, 62, 0], 0.08);
+          flyToPose([0, 66, 26], [0, 62, 0]);
           break;
       }
     } else if (entry.monumentSlug === "taj-mahal") {
       switch (cameraPresetTarget) {
         case "front":
-          threeRef.current.target.set(0, 32, 0);
-          cameraController.flyTo([0, 22, 140], [0, 32, 0], 0.08);
+          flyToPose([0, 22, 140], [0, 32, 0]);
           break;
         case "top":
-          threeRef.current.target.set(0, 15, 60);
-          cameraController.flyTo([0, 260, 320], [0, 15, 60], 0.08);
+          flyToPose([0, 260, 320], [0, 15, 60]);
           break;
         case "fountain":
-          threeRef.current.target.set(0, 58, 0);
-          cameraController.flyTo([0, 68, 55], [0, 58, 0], 0.08);
+          flyToPose([0, 68, 55], [0, 58, 0]);
+          break;
+      }
+    } else if (entry.monumentSlug === "konark-sun-temple") {
+      switch (cameraPresetTarget) {
+        case "front":
+          flyToPose([78, 38, 86], [8, 12, 0]);
+          break;
+        case "top":
+          flyToPose([120, 145, 135], [6, 6, 0]);
+          break;
+        case "fountain":
+          flyToPose([4, 4.5, 29], [4, 2.2, 14.5]);
           break;
       }
     } else {
       switch (cameraPresetTarget) {
         case "front":
-          threeRef.current.target.set(0, 5.0, 14);
-          cameraController.flyTo([0, 8.5, 36], [0, 5.0, 14], 0.08);
+          flyToPose([0, 8.5, 36], [0, 5.0, 14]);
           break;
         case "top":
-          threeRef.current.target.set(0, 2, -10);
-          cameraController.flyTo([0, 55, 30], [0, 2, -10], 0.08);
+          flyToPose([0, 55, 30], [0, 2, -10]);
           break;
         case "fountain":
-          threeRef.current.target.set(0, 1.2, -5);
-          cameraController.flyTo([0, 7, 7], [0, 1.2, -5], 0.08);
+          flyToPose([0, 7, 7], [0, 1.2, -5]);
           break;
       }
     }
-  }, [cameraPresetTarget, entry.monumentSlug]);
+  }, [cameraPresetTarget, entry.monumentSlug, flyToPose]);
 
   // Per-Frame Render Tick: Updates camera transitions & projects 3D hotspot coordinates
   // Incorporates Raycast Depth Occlusion Culling and Screen-Space Proximity De-duplication
@@ -387,16 +431,13 @@ export function MonumentModelViewer({
     setActiveHotspot(hotspot);
     if (onSelectHotspot) onSelectHotspot(hotspot);
 
-    if (threeRef.current) {
-      const { cameraController } = threeRef.current;
-      const targetPos = hotspot.cameraPosition || [
-        hotspot.position[0],
-        hotspot.position[1] + 2,
-        hotspot.position[2] + 8,
-      ];
-      const targetLookAt = hotspot.cameraTarget || hotspot.position;
-      cameraController.flyTo(targetPos, targetLookAt, 0.08);
-    }
+    const targetPos: [number, number, number] = hotspot.cameraPosition || [
+      hotspot.position[0],
+      hotspot.position[1] + 2,
+      hotspot.position[2] + 8,
+    ];
+    const targetLookAt = hotspot.cameraTarget || hotspot.position;
+    flyToPose(targetPos, targetLookAt);
   };
 
   // Cleanup on unmount

@@ -50,6 +50,7 @@ export class SmoothCameraController {
     newTarget: [number, number, number],
     speed = 0.08
   ) {
+    this.currentPos.copy(this.camera.position);
     this.targetPos.set(newPosition[0], newPosition[1], newPosition[2]);
     this.targetLookAt.set(newTarget[0], newTarget[1], newTarget[2]);
     this.transitionSpeed = speed;

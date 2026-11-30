@@ -116,10 +116,18 @@ export function ModelControls({
                   ? "Plinth & Iron Pillar Base View"
                   : monumentSlug === "taj-mahal"
                   ? "Reflecting Pool & Mausoleum Vista"
+                  : monumentSlug === "konark-sun-temple"
+                  ? "Jagamohana & South Chariot Vista"
                   : "Dilli Darwaza Frontal View"
               }
             >
-              {monumentSlug === "qutub-minar" ? "Base" : monumentSlug === "taj-mahal" ? "Tomb" : "Gate"}
+              {monumentSlug === "qutub-minar"
+                ? "Base"
+                : monumentSlug === "taj-mahal"
+                ? "Tomb"
+                : monumentSlug === "konark-sun-temple"
+                ? "Chariot"
+                : "Gate"}
             </button>
             <button
               onClick={() => onCameraPreset("top")}
@@ -129,10 +137,16 @@ export function ModelControls({
                   ? "Fluted Sandstone Central Storeys"
                   : monumentSlug === "taj-mahal"
                   ? "Charbagh Garden & Yamuna Aerial View"
+                  : monumentSlug === "konark-sun-temple"
+                  ? "Sacred Precinct & Coastal Complex Aerial View"
                   : "Aerial Fortification View"
               }
             >
-              {monumentSlug === "qutub-minar" ? "Shaft" : monumentSlug === "taj-mahal" ? "Aerial" : "Citadel"}
+              {monumentSlug === "qutub-minar"
+                ? "Shaft"
+                : monumentSlug === "taj-mahal" || monumentSlug === "konark-sun-temple"
+                ? "Aerial"
+                : "Citadel"}
             </button>
             <button
               onClick={() => onCameraPreset("fountain")}
@@ -142,10 +156,18 @@ export function ModelControls({
                   ? "White Marble Summit & Railing"
                   : monumentSlug === "taj-mahal"
                   ? "Bulbous Marble Dome & Gilded Finial"
+                  : monumentSlug === "konark-sun-temple"
+                  ? "24 Carved Surya Chariot Stone Wheels"
                   : "Hazari Karanje Courtyard View"
               }
             >
-              {monumentSlug === "qutub-minar" ? "Summit" : monumentSlug === "taj-mahal" ? "Dome" : "Fountain"}
+              {monumentSlug === "qutub-minar"
+                ? "Summit"
+                : monumentSlug === "taj-mahal"
+                ? "Dome"
+                : monumentSlug === "konark-sun-temple"
+                ? "Wheels"
+                : "Fountain"}
             </button>
           </div>
         )}

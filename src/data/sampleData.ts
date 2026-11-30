@@ -550,10 +550,12 @@ export const SAMPLE_MONUMENTS: Monument[] = [
       }
     ],
     model3d: {
-      status: "in_preparation",
+      url: "/models/monuments/konark-sun-temple/exterior/konark-sun-temple-exterior.glb",
+      status: "available",
       format: "glb",
-      surveyMethod: "Terrestrial LiDAR & High-Density Drone Photogrammetry",
-      attribution: "Archaeological Survey of India (ASI) Western Circle & Pune Municipal Heritage Cell"
+      polyCount: "575,232 Triangles (High-Detail Complex & PBR Coastal Precinct)",
+      surveyMethod: "Archaeological Survey of India (ASI) Measured CAD & Architectural Photogrammetry",
+      attribution: "HeritageVerse Digital Architecture Lab & UNESCO World Heritage Documentation"
     },
     sources: [
       {
